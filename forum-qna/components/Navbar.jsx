@@ -2,36 +2,41 @@
 
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function Navbar() {
-  const [user, setUser] = useState(null)
+  const router = useRouter()
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user)
-    })
-  }, [])
-
-  async function logout() {
+  async function handleLogout() {
     await supabase.auth.signOut()
-    window.location.href = '/login'
+    router.push('/login')
   }
 
   return (
-    <nav style={{ display: 'flex', gap: 16 }}>
-      <Link href="/">Home</Link>
-      <Link href="/questions">Questions</Link>
-      {user && <Link href="/ask">Ask</Link>}
+    <nav style={styles.nav}>
+      <h3>Forum QnA</h3>
 
-      {!user ? (
-        <>
-          <Link href="/login">Login</Link>
-          <Link href="/register">Register</Link>
-        </>
-      ) : (
-        <button onClick={logout}>Logout</button>
-      )}
+      <div style={styles.menu}>
+        <Link href="/">Home</Link>
+        <Link href="/ask">Ajukan Pertanyaan</Link>
+        <button onClick={handleLogout}>Logout</button>
+      </div>
     </nav>
   )
+}
+
+const styles = {
+  nav: {
+    padding: '16px',
+    background: '#1e293b',
+    color: 'white',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  menu: {
+    display: 'flex',
+    gap: '12px',
+    alignItems: 'center',
+  },
 }

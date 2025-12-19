@@ -4,24 +4,30 @@ import { supabase } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 
 export default function Detail({ params }) {
+  const { id } = params
   const [question, setQuestion] = useState(null)
   const [answers, setAnswers] = useState([])
   const [content, setContent] = useState('')
 
   useEffect(() => {
-    supabase
-      .from('questions')
-      .select('*, categories(name)')
-      .eq('id', params.id)
-      .single()
-      .then(({ data }) => setQuestion(data))
+    async function fetchData() {
+      const { data: q } = await supabase
+        .from('questions')
+        .select('title, content')
+        .eq('id', id)
+        .single()
 
-    supabase
-      .from('answers')
-      .select('*')
-      .eq('question_id', params.id)
-      .then(({ data }) => setAnswers(data))
-  }, [])
+      const { data: a } = await supabase
+        .from('answers')
+        .select('content')
+        .eq('question_id', id)
+
+      setQuestion(q)
+      setAnswers(a || [])
+    }
+
+    fetchData()
+  }, [id])
 
   async function submitAnswer(e) {
     e.preventDefault()
@@ -29,30 +35,33 @@ export default function Detail({ params }) {
 
     await supabase.from('answers').insert({
       content,
-      question_id: params.id,
+      question_id: id,
       user_id: user.id
     })
 
-    location.reload()
+    setContent('')
+    window.location.reload()
   }
 
-  if (!question) return null
+  if (!question) return <p>Loading...</p>
 
   return (
-    <>
+    <div>
       <h1>{question.title}</h1>
       <p>{question.content}</p>
-      <small>{question.categories?.name}</small>
 
-      <h3>Answers</h3>
-      {answers.map(a => (
-        <p key={a.id}>{a.content}</p>
+      <h3>Jawaban</h3>
+      {answers.map((a, i) => (
+        <p key={i}>• {a.content}</p>
       ))}
 
       <form onSubmit={submitAnswer}>
-        <textarea onChange={e => setContent(e.target.value)} />
-        <button>Answer</button>
+        <textarea
+          value={content}
+          onChange={e => setContent(e.target.value)}
+        />
+        <button>Kirim Jawaban</button>
       </form>
-    </>
+    </div>
   )
 }

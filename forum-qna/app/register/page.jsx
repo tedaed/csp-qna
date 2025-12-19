@@ -2,26 +2,53 @@
 
 import { supabase } from '@/lib/supabase'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 
-export default function Register() {
+export default function RegisterPage() {
+  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState(null)
 
   async function handleRegister(e) {
     e.preventDefault()
+
     const { error } = await supabase.auth.signUp({
       email,
-      password
+      password,
     })
-    if (!error) window.location.href = '/login'
+
+    if (error) {
+      setError(error.message)
+    } else {
+      alert('Registrasi berhasil, silakan login')
+      router.push('/login')
+    }
   }
 
   return (
-    <form onSubmit={handleRegister}>
+    <div>
       <h1>Register</h1>
-      <input placeholder="Email" onChange={e => setEmail(e.target.value)} />
-      <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
-      <button>Register</button>
-    </form>
+
+      <form onSubmit={handleRegister}>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+        />
+
+        <button type="submit">Register</button>
+      </form>
+
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+    </div>
   )
 }
